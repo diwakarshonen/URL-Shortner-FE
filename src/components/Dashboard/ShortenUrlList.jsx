@@ -15,12 +15,17 @@ const ShortenUrlList = ({ data }) => {
     setUrls((prev) => prev.filter((url) => url.shortUrl !== deletedUrl));
   };
 
+  const getDescription = (item) =>
+    item?.description ??
+    "";
+
   return (
     <div className="my-6 space-y-4">
       {urls.map((item) => (
         <ShortenItem
           key={item.id}
           {...item}
+          description={getDescription(item)}
           onDelete={handleDelete} // Pass delete handler to child
         />
       ))}

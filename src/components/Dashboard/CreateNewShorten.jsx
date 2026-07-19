@@ -20,14 +20,21 @@ const CreateNewShorten = ({ setOpen, refetch }) => {
   } = useForm({
     defaultValues: {
       originalUrl: "",
+      description: "",
     },
     mode: "onTouched",
   });
 
-  const createShortUrlHandler = async (data) => {
+  const createShortUrlHandler = async (formData) => {
     setLoading(true);
     try {
-      const { data: res } = await api.post("/api/urls/shorten", data, {
+      const payload = {
+        originalUrl: formData.originalUrl,
+        description: formData.description?.trim() || "",
+        desc: formData.description?.trim() || "",
+      };
+
+      const { data: res } = await api.post("/api/urls/shorten", payload, {
         headers: {
           "Content-Type": "application/json",
           Accept: "application/json",
@@ -48,7 +55,7 @@ const CreateNewShorten = ({ setOpen, refetch }) => {
 
       // REFRESH LIST
       if (refetch) await refetch();
-      reset();
+      reset({ originalUrl: "", description: "" });
       setOpen(false);
     } catch (error) {
       toast.error("Create ShortURL Failed");
@@ -69,7 +76,7 @@ const CreateNewShorten = ({ setOpen, refetch }) => {
 
         <hr className="mt-2 sm:mb-5 mb-3 text-slate-950" />
 
-        <div>
+        <div className="space-y-3">
           <TextField
             label="Enter URL"
             required
@@ -77,6 +84,17 @@ const CreateNewShorten = ({ setOpen, refetch }) => {
             placeholder="https://example.com"
             type="url"
             message="Url is required"
+            register={register}
+            errors={errors}
+          />
+
+          <TextField
+            label="Description (optional)"
+            required={false}
+            id="description"
+            placeholder="What is this URL about?"
+            type="text"
+            message=""
             register={register}
             errors={errors}
           />

@@ -24,11 +24,14 @@ const ShortenItem = ({
   shortUrl,
   clickCount,
   createdDate,
+  description,
   onDelete,
   refetch,
 }) => {
   const { token } = useStoreContext();
   const navigate = useNavigate();
+  const resolvedDescription =
+    description??""
   const [isCopied, setIsCopied] = useState(false);
   const [analyticToggle, setAnalyticToggle] = useState(false);
   const [loader, setLoader] = useState(false);
@@ -38,6 +41,7 @@ const ShortenItem = ({
   // --- Editable URL State ---
   const [editing, setEditing] = useState(false);
   const [newOriginalUrl, setNewOriginalUrl] = useState(originalUrl);
+  const [newDescription, setNewDescription] = useState(resolvedDescription);
   const [updating, setUpdating] = useState(false);
 
   const subDomain = import.meta.env.VITE_REACT_FRONT_END_URL.replace(
@@ -82,17 +86,47 @@ const ShortenItem = ({
     }
   }, [selectedUrl]);
 
+  useEffect(() => {
+    setNewOriginalUrl(originalUrl || "");
+    setNewDescription(resolvedDescription);
+  }, [originalUrl, resolvedDescription]);
+
+  // Reset isCopied state after 2 seconds
+  useEffect(() => {
+    if (isCopied) {
+      const timer = setTimeout(() => {
+        setIsCopied(false);
+      },500);
+      return () => clearTimeout(timer);
+    }
+  }, [isCopied]);
+
   // --- Update Original URL Handler ---
   const updateOriginalUrl = async () => {
-    if (!newOriginalUrl || newOriginalUrl === originalUrl) {
+    const trimmedUrl = newOriginalUrl.trim();
+    const trimmedDescription = newDescription.trim();
+    const hasChanges =
+      trimmedUrl !== (originalUrl || "") ||
+      trimmedDescription !== (resolvedDescription || "");
+
+    if (!trimmedUrl) {
+      toast.error("URL cannot be empty");
+      return;
+    }
+
+    if (!hasChanges) {
       setEditing(false);
       return;
     }
+
     try {
       setUpdating(true);
       await api.put(
         `/api/urls/${shortUrl}`,
-        { originalUrl: newOriginalUrl },
+        {
+          originalUrl: trimmedUrl,
+          description: trimmedDescription,
+        },
         {
           headers: {
             Authorization: "Bearer " + token,
@@ -108,6 +142,12 @@ const ShortenItem = ({
     } finally {
       setUpdating(false);
     }
+  };
+
+  const cancelEditing = () => {
+    setNewOriginalUrl(originalUrl || "");
+    setNewDescription(resolvedDescription);
+    setEditing(false);
   };
 
   // DELETE Handler
@@ -158,27 +198,71 @@ const ShortenItem = ({
           </div>
 
           {/* Editable Original URL */}
-          <div className="flex items-center gap-2">
+          <div className="flex flex-col gap-2">
             {editing ? (
-              <input
-                type="text"
-                value={newOriginalUrl}
-                onChange={(e) => setNewOriginalUrl(e.target.value)}
-                onKeyDown={(e) => e.key === "Enter" && updateOriginalUrl()}
-                onBlur={updateOriginalUrl}
-                disabled={updating}
-                autoFocus
-                className="border px-2 py-1 rounded w-full"
-              />
+              <>
+                <label className="text-sm font-medium text-slate-600">
+                  Original URL
+                </label>
+                <input
+                  type="text"
+                  value={newOriginalUrl}
+                  onChange={(e) => setNewOriginalUrl(e.target.value)}
+                  onKeyDown={(e) => e.key === "Enter" && updateOriginalUrl()}
+                  disabled={updating}
+                  autoFocus
+                  className="border px-2 py-1 rounded w-full"
+                />
+                <label className="text-sm font-medium text-slate-600">
+                  Description
+                </label>
+                <textarea
+                  value={newDescription}
+                  onChange={(e) => setNewDescription(e.target.value)}
+                  disabled={updating}
+                  rows="3"
+                  placeholder="Add a short description about this URL"
+                  className="border px-2 py-1 rounded w-full"
+                />
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={updateOriginalUrl}
+                    disabled={updating}
+                    className="rounded bg-blue-600 px-3 py-1.5 text-sm font-semibold text-white disabled:opacity-70"
+                  >
+                    {updating ? "Saving..." : "Save"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={cancelEditing}
+                    disabled={updating}
+                    className="rounded border border-slate-300 px-3 py-1.5 text-sm font-semibold text-slate-700 disabled:opacity-70"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </>
             ) : (
               <>
-                <h3 className="text-slate-700 font-[400] text-[17px]">
-                  {newOriginalUrl}
-                </h3>
-                <FaEdit
-                  className="text-gray-500 cursor-pointer hover:text-blue-500"
-                  onClick={() => setEditing(true)}
-                />
+                <div className="flex items-center gap-2 max-w-full overflow-x-auto">
+                  <h3 className="min-w-max whitespace-nowrap text-slate-700 font-[400] text-[17px]">
+                    {newOriginalUrl}
+                  </h3>
+                  <button
+                    type="button"
+                    className="flex-shrink-0 text-gray-500 cursor-pointer hover:text-blue-500"
+                    onClick={() => setEditing(true)}
+                    aria-label="Edit URL"
+                  >
+                    <FaEdit className="text-lg" />
+                  </button>
+                </div>
+                {newDescription ? (
+                  <p className="text-sm text-slate-500">{newDescription}</p>
+                ) : (
+                  <p className="text-sm text-slate-400">Add Description</p>
+                )}
               </>
             )}
           </div>
