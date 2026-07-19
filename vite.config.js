@@ -11,6 +11,6 @@ export default defineConfig({
     watch: {
       usePolling: true // needed for hot reload in Docker sometimes
     },
-    allowedHosts: ['.localhost', 'url-shortener-beige-phi.vercel.app', 'urlshortener-frontend-x13q.onrender.com','ziplinkreac.netlify.app/'] 
+    allowedHosts: ['.localhost','ziplink-vwj8.onrender.comp'] 
   }
 })

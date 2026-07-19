@@ -104,7 +104,7 @@ const LandingPage = () => {
           transition={{ duration: 0.8 }}
           className="text-slate-800 font-roboto font-bold lg:w-[60%]  md:w-[70%] sm:w-[80%] mx-auto text-3xl text-center"
         >
-          Trusted by individuals and teams at the world best companies{" "}
+           Built for Developers, Businesses, and Everyday Users{" "}
         </motion.p>
 
        

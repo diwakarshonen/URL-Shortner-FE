@@ -152,7 +152,7 @@ const ShortenItem = ({
                 import.meta.env.VITE_REACT_FRONT_END_URL + "/s/" + `${shortUrl}`
               }
             >
-              {subDomain + "/s/" + `${shortUrl}`}
+              {subDomain + "/" + `${shortUrl}`}
             </Link>
             <FaExternalLinkAlt className="text-linkColor" />
           </div>
