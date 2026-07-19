@@ -7,7 +7,7 @@ const ShortenUrlList = ({ data }) => {
 
   // Initialize local state from props
   useEffect(() => {
-    setUrls(data);
+    setUrls(data || []);
   }, [data]);
 
   // Handler to remove deleted URL from list
@@ -21,7 +21,7 @@ const ShortenUrlList = ({ data }) => {
 
   return (
     <div className="my-6 space-y-4">
-      {urls.map((item) => (
+     {(urls ?? []).map((item) => (
         <ShortenItem
           key={item.id}
           {...item}

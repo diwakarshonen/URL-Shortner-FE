@@ -3,13 +3,14 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { IoIosMenu } from "react-icons/io";
 import { RxCross2 } from "react-icons/rx";
 import { useStoreContext } from "../contextApi/ContextApi";
+import { BsLink45Deg } from "react-icons/bs";
 
 const Navbar = () => {
   const navigate = useNavigate();
   const { token, setToken } = useStoreContext();
   const path = useLocation().pathname;
   const [navbarOpen, setNavbarOpen] = useState(false);
-
+  
   const onLogOutHandler = () => {
     setToken(null);
     localStorage.removeItem("JWT_TOKEN");
@@ -22,11 +23,13 @@ const Navbar = () => {
       <div className="h-16 bg-custom-gradient-navbar flex items-center">
         <div className="lg:px-14 sm:px-8 px-4 w-full flex justify-between">
           {/* Logo */}
-          <Link to="/">
-              <h1 className="font-bold text-3xl text-black italic sm:mt-0 mt-2">
-              ZipLink
-            </h1>
-          </Link>
+          <Link to="/" className="flex items-center gap-1.5">
+    <BsLink45Deg className="text-violet-600 text-3xl" />
+
+    <h1 className="text-3xl font-black italic text-slate-900 tracking-tight">
+        ZipLink
+    </h1>
+</Link>
 
           {/* Desktop Menu */}
           <ul className="hidden sm:flex gap-10 items-center text-slate-800">
