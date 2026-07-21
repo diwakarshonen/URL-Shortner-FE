@@ -25,7 +25,7 @@ const Footer = () => {
             <FaTwitter size={24} />
           </a> */}
           <a
-            href="https://github.com/diwakarshonen/URL-Shortner"
+            href="https://github.com/diwakarshonen/ZipLink"
             className="hover:text-gray-200"
           >
             <FaGithub size={24} />
